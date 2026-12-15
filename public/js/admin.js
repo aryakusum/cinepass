@@ -172,11 +172,29 @@ async function fetchMetrics() {
     const data = await res.json();
     const t = data.traffic;
     const b = data.business;
+    const c = data.cloud || {};
 
     document.getElementById('kpiRps').textContent = t.currentRps;
     document.getElementById('kpiTotal').textContent = t.totalRequests;
     document.getElementById('kpiBlocked').textContent = t.buckets.blocked429;
-    document.getElementById('kpiSystem').textContent = `${t.system.rssMb}MB • ${t.uptimeSeconds}s`;
+    document.getElementById('kpiSystem').textContent =
+      `${t.system.cpuPercent ?? 0}% • ${t.system.eventLoopLagMs ?? 0}ms • ${t.system.rssMb}MB`;
+
+    const metaLine = document.getElementById('cloudMetaLine');
+    const replicaChip = document.getElementById('cloudReplicaChip');
+    const imdsBadge = document.getElementById('cloudImdsBadge');
+    if (metaLine && replicaChip && imdsBadge) {
+      replicaChip.textContent = `Worker: ${c.replicaId || '-'}`;
+      if (c.onEc2) {
+        metaLine.textContent = `Instance ${c.instanceId} (${c.instanceType}) • Zone ${c.availabilityZone} • Uptime ${t.uptimeSeconds}s`;
+        imdsBadge.textContent = c.imdsv2Status;
+        imdsBadge.className = `status-tag ${c.imdsv2Enforced ? 'paid' : 'pending'}`;
+      } else {
+        metaLine.textContent = `Lingkungan: ${c.instanceType || 'Local'} • Uptime ${t.uptimeSeconds}s (IMDSv2 aktif otomatis saat di EC2)`;
+        imdsBadge.textContent = c.imdsv2Status || 'Local / Non-EC2';
+        imdsBadge.className = 'status-tag pending';
+      }
+    }
 
     document.getElementById('rlEnabledToggle').checked = t.rateLimit.enabled;
     if (document.activeElement !== document.getElementById('rlMaxInput')) {

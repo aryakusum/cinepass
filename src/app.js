@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const os = require('os');
 const path = require('path');
 const { createAuthMiddleware } = require('./middleware/auth');
 const { createSecurityMetrics } = require('./middleware/metrics');
@@ -32,7 +33,12 @@ function createApp(db) {
   app.get('/api/health', (req, res) => {
     try {
       db.prepare('SELECT 1').get();
-      res.json({ status: 'ok', database: 'connected', timestamp: new Date().toISOString() });
+      res.json({
+        status: 'ok',
+        database: 'connected',
+        replicaId: process.env.REPLICA_ID || os.hostname(),
+        timestamp: new Date().toISOString()
+      });
     } catch (err) {
       res.status(500).json({ status: 'error', database: 'disconnected' });
     }

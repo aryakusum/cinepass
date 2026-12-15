@@ -1,13 +1,14 @@
 const express = require('express');
 const { getActiveClientCount } = require('../services/realtime');
 const { getStudioLayout } = require('../utils/studioFormats');
+const { getEc2Metadata } = require('../services/cloudTelemetry');
 
 function createAdminRouter(db, authMiddleware, securityMetrics) {
   const router = express.Router();
 
   router.use(authMiddleware.requireAuth, authMiddleware.requireAdmin);
 
-  router.get('/metrics', (req, res) => {
+  router.get('/metrics', async (req, res) => {
     const summary = db
       .prepare(`
         SELECT
@@ -20,9 +21,11 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
       .get();
 
     const totalMovies = db.prepare('SELECT COUNT(*) as count FROM movies').get().count;
+    const cloud = await getEc2Metadata();
 
     res.json({
       traffic: securityMetrics.getSnapshot(),
+      cloud,
       sseClients: getActiveClientCount(),
       business: {
         totalRevenue: summary.totalRevenue || 0,

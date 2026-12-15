@@ -96,8 +96,21 @@
             <strong class="kpi-value mono crimson" id="kpiBlocked">0</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Memori &amp; Uptime Server</span>
+            <span class="kpi-label">CPU &amp; Event Loop Lag</span>
             <strong class="kpi-value mono emerald" id="kpiSystem">-</strong>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom: 18px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <h3 style="margin-bottom:4px;">Telemetri Cloud AWS EC2 &amp; Audit IMDSv2</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted);" id="cloudMetaLine">Memeriksa metadata EC2 (169.254.169.254)...</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span class="format-chip" id="cloudReplicaChip">Replica: -</span>
+              <span class="status-tag pending" id="cloudImdsBadge">IMDSv2: -</span>
+            </div>
           </div>
         </div>
 

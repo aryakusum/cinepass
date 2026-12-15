@@ -1,6 +1,13 @@
 const os = require('os');
+const { monitorEventLoopDelay } = require('node:perf_hooks');
 
 function createSecurityMetrics() {
+  const loopMonitor = monitorEventLoopDelay({ resolution: 20 });
+  loopMonitor.enable();
+
+  let lastCpuUsage = process.cpuUsage();
+  let lastCpuTime = Date.now();
+
   const state = {
     startedAt: Date.now(),
     totalRequests: 0,
@@ -85,11 +92,23 @@ function createSecurityMetrics() {
 
   function getSnapshot() {
     const mem = process.memoryUsage();
-    const nowSec = Math.floor(Date.now() / 1000);
+    const nowMs = Date.now();
+    const elapsedMs = Math.max(100, nowMs - lastCpuTime);
+    const cpuDiff = process.cpuUsage(lastCpuUsage);
+    lastCpuUsage = process.cpuUsage();
+    lastCpuTime = nowMs;
+
+    const cpuPercent = Number(
+      Math.min(100, ((cpuDiff.user + cpuDiff.system) / 1000 / elapsedMs) * 100).toFixed(1)
+    );
+    const eventLoopLagMs = Number((loopMonitor.mean / 1e6).toFixed(2));
+    loopMonitor.reset();
+
+    const nowSec = Math.floor(nowMs / 1000);
     const recentSec = state.perSecondHistory.find((p) => p.ts === nowSec) || { total: 0, blocked: 0 };
 
     return {
-      uptimeSeconds: Math.floor((Date.now() - state.startedAt) / 1000),
+      uptimeSeconds: Math.floor((nowMs - state.startedAt) / 1000),
       totalRequests: state.totalRequests,
       currentRps: recentSec.total,
       buckets: { ...state.buckets },
@@ -99,6 +118,8 @@ function createSecurityMetrics() {
       system: {
         rssMb: Math.round(mem.rss / 1024 / 1024),
         heapMb: Math.round(mem.heapUsed / 1024 / 1024),
+        cpuPercent,
+        eventLoopLagMs: Number.isFinite(eventLoopLagMs) ? eventLoopLagMs : 0,
         loadAvg1m: Number((os.loadavg()[0] || 0).toFixed(2))
       }
     };
