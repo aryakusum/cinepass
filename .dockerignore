@@ -1,0 +1,10 @@
+node_modules
+ticketwar.db
+ticketwar.db-shm
+ticketwar.db-wal
+.env
+.git
+tests
+attacker-kit
+docs
+*.log

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CinePass — Admin &amp; Cinema CMS Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="/" class="brand">
+          <svg class="brand-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M7 4v16M17 4v16M2 9.5h5M2 14.5h5M17 9.5h5M17 14.5h5" />
+          </svg>
+          <span class="brand-wordmark">CINEPASS</span>
+        </a>
+        <span class="pill-gold">CMS &amp; SECURITY</span>
+      </div>
+      <div class="nav-right" style="display:flex;">
+        <a href="/" class="btn btn-ghost" style="text-decoration:none;">Storefront</a>
+        <button class="btn btn-secondary hidden" id="adminLogoutBtn">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-shell">
+    <!-- Inline Admin Login Card -->
+    <section id="adminLoginView" class="panel-card" style="max-width: 440px; margin: 40px auto;">
+      <h2 style="margin-bottom: 6px;">Login Admin Console</h2>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px;">
+        Masuk dengan akun administrator untuk mengelola katalog film, jadwal studio, F&amp;B, promo, check-in, dan keamanan EC2.
+      </p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminEmail">Email Admin</label>
+          <input type="email" id="adminEmail" required placeholder="admin@cinepass.id" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Password admin" />
+        </div>
+        <div class="demo-hint">
+          <span>Admin Demo:</span> <code class="mono">admin@cinepass.id</code> / <code class="mono">admin1234</code>
+          <button type="button" class="btn-link" id="fillAdminDemoBtn">Isi Otomatis</button>
+        </div>
+        <div id="adminLoginError" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk ke Console</button>
+      </form>
+    </section>
+
+    <!-- Authenticated Console -->
+    <section id="adminDashboardView" class="hidden">
+      <div class="admin-top-bar">
+        <div>
+          <h1>Cinema CMS &amp; Security Console</h1>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Kelola katalog film, jadwal tayang, F&amp;B, voucher promo, check-in tiket, dan trafik keamanan server EC2.
+          </p>
+        </div>
+        <span class="sse-live-pill">
+          <span class="sse-dot"></span>
+          <span>Live Polling 2s</span>
+        </span>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="tab active" data-admintab="security">Security &amp; Traffic</button>
+        <button type="button" class="tab" data-admintab="checkin">Check-In Petugas</button>
+        <button type="button" class="tab" data-admintab="movies">CMS Film</button>
+        <button type="button" class="tab" data-admintab="showtimes">Jadwal Tayang</button>
+        <button type="button" class="tab" data-admintab="fnb">F&amp;B &amp; Promo</button>
+        <button type="button" class="tab" data-admintab="transactions">Transaksi</button>
+      </div>
+
+      <!-- Tab 1: Security & Traffic Monitor -->
+      <div id="tab-security">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Request / Detik (Live)</span>
+            <strong class="kpi-value mono gold" id="kpiRps">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Request Masuk</span>
+            <strong class="kpi-value mono" id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Diblokir (HTTP 429)</span>
+            <strong class="kpi-value mono crimson" id="kpiBlocked">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Memori &amp; Uptime Server</span>
+            <strong class="kpi-value mono emerald" id="kpiSystem">-</strong>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="panel-card">
+            <h3>Grafik Trafik 24 Detik Terakhir (Total vs Diblokir 429)</h3>
+            <svg id="trafficChartSvg" class="traffic-chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+          </div>
+
+          <div class="panel-card">
+            <h3>Kontrol Rate Limiter Aplikasi</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+              Aktifkan untuk simulasi langsung di lokal atau sebagai lapis proteksi tambahan di depan Nginx EC2.
+            </p>
+            <div class="switch-row">
+              <div>
+                <strong style="display:block; font-size:0.9rem;">Aktifkan App Rate Limiter</strong>
+                <span style="font-size:0.76rem; color:var(--text-muted);">Blokir IP yang melebihi kuota/menit dengan 429</span>
+              </div>
+              <input type="checkbox" id="rlEnabledToggle" class="switch-toggle" aria-label="Aktifkan Rate Limiter" />
+            </div>
+            <div class="form-group">
+              <label for="rlMaxInput">Batas Maksimal Request / Menit per IP</label>
+              <div style="display:flex; gap:8px;">
+                <input type="number" id="rlMaxInput" min="5" max="5000" value="60" />
+                <button type="button" class="btn btn-secondary" id="saveRlBtn">Simpan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Log Aktivitas Mencurigakan / Rate-Limited (HTTP 429)</h3>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>IP Address</th>
+                  <th>Endpoint</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTableBody">
+                <tr><td colspan="4" style="color:var(--text-muted);">Belum ada aktivitas mencurigakan tercatat.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Check-In Petugas -->
+      <div id="tab-checkin" class="hidden">
+        <div class="panel-card" style="max-width: 560px;">
+          <h3>Verifikasi &amp; Check-In Tiket Bioskop</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+            Masukkan kode booking dari QR E-Ticket pengunjung untuk memvalidasi status lunas dan menandai tiket telah digunakan.
+          </p>
+          <form id="checkinForm" style="display:flex; gap:10px;">
+            <input type="text" id="checkinCodeInput" placeholder="CP-XXXXXXXX" required style="flex:1; min-height:42px; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-transform:uppercase;" />
+            <button type="submit" class="btn btn-primary">Verifikasi Tiket</button>
+          </form>
+          <div id="checkinResultBox" class="checkin-result hidden"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: CMS Film -->
+      <div id="tab-movies" class="hidden">
+        <div class="panel-card">
+          <div class="cms-toolbar">
+            <h3>Katalog Film</h3>
+            <button type="button" class="btn btn-primary" id="openNewMovieBtn">+ Tambah Film</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Poster</th>
+                  <th>Judul &amp; Sutradara</th>
+                  <th>Genre &amp; Durasi</th>
+                  <th>Status</th>
+                  <th>Jadwal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="moviesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Jadwal Tayang -->
+      <div id="tab-showtimes" class="hidden">
+        <div class="panel-card">
+          <div class="cms-toolbar">
+            <h3>Jadwal Tayang &amp; Okupansi Studio</h3>
+            <button type="button" class="btn btn-primary" id="openNewShowtimeBtn">+ Tambah Jadwal</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Film</th>
+                  <th>Bioskop &amp; Kota</th>
+                  <th>Studio &amp; Format</th>
+                  <th>Tanggal &amp; Jam</th>
+                  <th>Harga</th>
+                  <th>Terisi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="showtimesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: F&B & Promo -->
+      <div id="tab-fnb" class="hidden">
+        <div class="panel-card">
+          <div class="cms-toolbar">
+            <h3>Menu F&amp;B (Concessions)</h3>
+            <button type="button" class="btn btn-primary" id="openNewConcessionBtn">+ Tambah Menu</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Menu</th>
+                  <th>Kategori</th>
+                  <th>Deskripsi</th>
+                  <th>Harga</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="concessionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="cms-toolbar">
+            <h3>Voucher Kode Promo</h3>
+            <button type="button" class="btn btn-primary" id="openNewPromoBtn">+ Tambah Promo</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Diskon</th>
+                  <th>Min. Belanja</th>
+                  <th>Kuota</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="promosTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Transaksi -->
+      <div id="tab-transactions" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Pendapatan (Lunas)</span>
+            <strong class="kpi-value mono emerald" id="bizRevenue">Rp 0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tiket Lunas</span>
+            <strong class="kpi-value mono" id="bizPaid">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Sudah Check-In</span>
+            <strong class="kpi-value mono gold" id="bizUsed">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Menunggu Bayar</span>
+            <strong class="kpi-value mono" id="bizPending">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="cms-toolbar">
+            <div class="cms-filters">
+              <select id="txStatusFilter" aria-label="Filter Status Transaksi">
+                <option value="">Semua Status</option>
+                <option value="PAID">LUNAS (PAID)</option>
+                <option value="USED">CHECK-IN (USED)</option>
+                <option value="PENDING_PAYMENT">MENUNGGU BAYAR</option>
+                <option value="CANCELLED">DIBATALKAN</option>
+              </select>
+              <input type="search" id="txSearchInput" placeholder="Cari kode, nama, atau film..." />
+            </div>
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Pembeli</th>
+                  <th>Film &amp; Jadwal</th>
+                  <th>Kursi</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Movie Create/Edit -->
+  <div class="modal-backdrop" id="cmsMovieModal" aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="cmsMovieModal" aria-label="Tutup">&times;</button>
+      <h2 id="cmsMovieModalTitle" style="margin-bottom: 16px;">Tambah Film Baru</h2>
+      <form id="cmsMovieForm">
+        <input type="hidden" id="mvEditId" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="mvTitle">Judul Film</label>
+            <input type="text" id="mvTitle" required />
+          </div>
+          <div class="form-group">
+            <label for="mvGenre">Genre</label>
+            <input type="text" id="mvGenre" required placeholder="Sci-Fi, Action" />
+          </div>
+          <div class="form-group">
+            <label for="mvDirector">Sutradara</label>
+            <input type="text" id="mvDirector" placeholder="Christopher Nolan" />
+          </div>
+          <div class="form-group">
+            <label for="mvDuration">Durasi (Menit)</label>
+            <input type="number" id="mvDuration" required value="125" min="45" max="300" />
+          </div>
+          <div class="form-group">
+            <label for="mvAgeRating">Rating Usia</label>
+            <select id="mvAgeRating">
+              <option value="SU">SU</option>
+              <option value="13+" selected>13+</option>
+              <option value="17+">17+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mvRating">Skor Rating (0-10)</label>
+            <input type="number" id="mvRating" step="0.1" min="1" max="10" value="8.5" />
+          </div>
+          <div class="form-group">
+            <label for="mvStatus">Status Penayangan</label>
+            <select id="mvStatus">
+              <option value="now_showing">Sedang Tayang</option>
+              <option value="coming_soon">Segera Hadir</option>
+            </select>
+          </div>
+          <div class="form-group" id="mvInitialPriceGroup">
+            <label for="mvPrice">Harga Awal (Otomatis buat jadwal)</label>
+            <input type="number" id="mvPrice" value="65000" min="0" step="5000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="mvPosterUrl">URL Poster (2:3)</label>
+          <input type="url" id="mvPosterUrl" placeholder="https://images.unsplash.com/..." />
+        </div>
+        <div class="form-group">
+          <label for="mvBackdropUrl">URL Backdrop Hero</label>
+          <input type="url" id="mvBackdropUrl" placeholder="https://images.unsplash.com/..." />
+        </div>
+        <div class="form-group">
+          <label for="mvSynopsis">Sinopsis</label>
+          <textarea id="mvSynopsis" rows="3"></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:0.86rem;">
+          <input type="checkbox" id="mvIsFeatured" /> Tampilkan di Featured Hero Banner
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Simpan Film</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Showtime Create/Edit -->
+  <div class="modal-backdrop" id="cmsShowtimeModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="cmsShowtimeModal" aria-label="Tutup">&times;</button>
+      <h2 id="cmsShowtimeModalTitle" style="margin-bottom: 16px;">Tambah Jadwal Tayang</h2>
+      <form id="cmsShowtimeForm">
+        <input type="hidden" id="stEditId" />
+        <div class="form-group">
+          <label for="stMovieId">Film</label>
+          <select id="stMovieId" required></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="stCinemaName">Bioskop</label>
+            <input type="text" id="stCinemaName" required value="CGV Grand Indonesia" />
+          </div>
+          <div class="form-group">
+            <label for="stCity">Kota</label>
+            <select id="stCity">
+              <option value="Jakarta">Jakarta</option>
+              <option value="Bandung">Bandung</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="stStudioName">Studio</label>
+            <input type="text" id="stStudioName" required value="IMAX 1" />
+          </div>
+          <div class="form-group">
+            <label for="stFormat">Format</label>
+            <select id="stFormat">
+              <option value="2D">2D</option>
+              <option value="IMAX">IMAX</option>
+              <option value="4DX">4DX</option>
+              <option value="Premiere">Premiere</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="stShowDate">Tanggal</label>
+            <input type="date" id="stShowDate" required />
+          </div>
+          <div class="form-group">
+            <label for="stShowTime">Jam</label>
+            <input type="text" id="stShowTime" required value="19:30" placeholder="19:30" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="stPrice">Harga Tiket (IDR)</label>
+          <input type="number" id="stPrice" required value="75000" min="25000" step="5000" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Simpan Jadwal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Concession Create/Edit -->
+  <div class="modal-backdrop" id="cmsConcessionModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="cmsConcessionModal" aria-label="Tutup">&times;</button>
+      <h2 id="cmsConcessionModalTitle" style="margin-bottom: 16px;">Tambah Menu F&amp;B</h2>
+      <form id="cmsConcessionForm">
+        <input type="hidden" id="cnEditId" />
+        <div class="form-group">
+          <label for="cnName">Nama Menu</label>
+          <input type="text" id="cnName" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="cnCategory">Kategori</label>
+            <select id="cnCategory">
+              <option value="Combo">Combo</option>
+              <option value="Snack">Snack</option>
+              <option value="Drink">Drink</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cnPrice">Harga (IDR)</label>
+            <input type="number" id="cnPrice" required min="5000" step="1000" value="55000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cnDesc">Deskripsi</label>
+          <input type="text" id="cnDesc" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Simpan Menu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Promo Create/Edit -->
+  <div class="modal-backdrop" id="cmsPromoModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="cmsPromoModal" aria-label="Tutup">&times;</button>
+      <h2 id="cmsPromoModalTitle" style="margin-bottom: 16px;">Tambah Voucher Promo</h2>
+      <form id="cmsPromoForm">
+        <input type="hidden" id="prEditMode" />
+        <div class="form-group">
+          <label for="prCode">Kode Promo</label>
+          <input type="text" id="prCode" required style="text-transform: uppercase;" placeholder="HEMAT30" />
+        </div>
+        <div class="form-group">
+          <label for="prDesc">Deskripsi</label>
+          <input type="text" id="prDesc" required placeholder="Diskon 30% hingga Rp 50.000" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prPct">Diskon (%)</label>
+            <input type="number" id="prPct" required min="1" max="100" value="20" />
+          </div>
+          <div class="form-group">
+            <label for="prMax">Maks. Diskon (IDR)</label>
+            <input type="number" id="prMax" required min="1000" step="1000" value="40000" />
+          </div>
+          <div class="form-group">
+            <label for="prMin">Min. Belanja (IDR)</label>
+            <input type="number" id="prMin" required min="0" step="5000" value="50000" />
+          </div>
+          <div class="form-group">
+            <label for="prQuota">Kuota</label>
+            <input type="number" id="prQuota" required min="1" value="100" />
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:0.86rem;">
+          <input type="checkbox" id="prActive" checked /> Promo Aktif
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Simpan Promo</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script type="module" src="/js/motion.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

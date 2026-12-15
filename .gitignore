@@ -1,0 +1,7 @@
+node_modules/
+ticketwar.db
+ticketwar.db-shm
+ticketwar.db-wal
+.env
+.DS_Store
+*.log

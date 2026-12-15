@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CinePass — Pemesanan Tiket Bioskop Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="/" class="brand" aria-label="CinePass Home">
+          <svg class="brand-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M7 4v16M17 4v16M2 9.5h5M2 14.5h5M17 9.5h5M17 14.5h5" />
+          </svg>
+          <span class="brand-wordmark">CINEPASS</span>
+        </a>
+
+        <div class="city-picker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <select id="citySelect" aria-label="Pilih Kota">
+            <option value="all">Semua Kota</option>
+            <option value="Jakarta">Jakarta</option>
+            <option value="Bandung">Bandung</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nav-search" id="navSearchWrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input type="search" id="searchInput" placeholder="Cari judul film, genre, atau sutradara..." aria-label="Cari film" />
+      </div>
+
+      <div class="nav-right" id="navAuthArea"></div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Interactive Featured Cinema Hero -->
+    <section class="hero" id="heroSection">
+      <div class="hero-backdrop" id="heroBackdrop"></div>
+      <div class="hero-scrim"></div>
+
+      <div class="container hero-container">
+        <div class="hero-content" id="heroContent">
+          <div class="hero-meta-top">
+            <span class="pill-gold" id="heroFormatPill">IMAX 70MM</span>
+            <span class="hero-rating">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span class="mono" id="heroRating">8.9</span>
+            </span>
+            <span class="hero-dot">&bull;</span>
+            <span id="heroDuration" class="mono">158 MIN</span>
+            <span class="hero-dot">&bull;</span>
+            <span class="age-badge" id="heroAge">13+</span>
+          </div>
+          <h1 id="heroTitle">Eclipse Chronicles: IMAX 70mm</h1>
+          <p class="hero-synopsis" id="heroSynopsis">
+            Memuat film unggulan minggu ini...
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="heroBookBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                <path d="M13 5v2M13 17v2M13 11v2" />
+              </svg>
+              Pesan Tiket Sekarang
+            </button>
+            <button class="btn btn-ghost" id="heroLookupBtn">Cek Kode Booking</button>
+          </div>
+        </div>
+
+        <div class="hero-controls" aria-label="Navigasi Film Unggulan">
+          <div class="hero-dots" id="heroDots"></div>
+          <div class="hero-arrows">
+            <button type="button" class="hero-arrow-btn" id="heroPrevBtn" aria-label="Film sebelumnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="hero-arrow-btn" id="heroNextBtn" aria-label="Film berikutnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movie Catalog -->
+    <section class="catalog container" id="catalogSection">
+      <div class="catalog-header">
+        <div class="status-tabs" role="tablist" aria-label="Status Penayangan">
+          <button class="tab active" data-status="now_showing">Sedang Tayang</button>
+          <button class="tab" data-status="coming_soon">Segera Hadir</button>
+          <button class="tab" data-status="all">Semua Film</button>
+        </div>
+        <div class="catalog-count" id="catalogCount">Memuat jadwal...</div>
+      </div>
+
+      <div class="format-bar" role="group" aria-label="Filter Format Studio">
+        <button type="button" class="format-filter active" data-format="all">Semua Format</button>
+        <button type="button" class="format-filter" data-format="IMAX">IMAX</button>
+        <button type="button" class="format-filter" data-format="4DX">4DX</button>
+        <button type="button" class="format-filter" data-format="Premiere">Premiere</button>
+        <button type="button" class="format-filter" data-format="2D">2D</button>
+      </div>
+
+      <div id="moviesGrid" class="movies-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>CINEPASS</strong>
+        <span>Platform Pemesanan Tiket Bioskop — Terintegrasi Midtrans Snap &amp; Proteksi AWS EC2</span>
+      </div>
+      <div class="footer-status">
+        <span class="status-dot"></span>
+        <span>Server EC2 Aktif</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Seluler">
+    <button type="button" class="mob-nav-btn active" id="mobFilmBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/>
+      </svg>
+      <span>Film</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mobSearchBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <span>Cari</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mobTicketsBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+      </svg>
+      <span>Tiket</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mobAccountBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span id="mobAccountLabel">Akun</span>
+    </button>
+  </nav>
+
+  <!-- Modal 1: Movie Detail & Showtimes -->
+  <div class="modal-backdrop" id="movieModal" aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="movieModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="movie-detail-top">
+        <img id="detailPoster" src="" alt="" class="detail-poster" />
+        <div class="detail-info">
+          <div class="detail-badges">
+            <span class="age-badge" id="detailAge">13+</span>
+            <span class="rating-inline">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span class="mono" id="detailRating">8.9</span>
+            </span>
+            <span class="detail-duration mono" id="detailDuration">158 MIN</span>
+          </div>
+          <h2 id="detailTitle">Judul Film</h2>
+          <p class="detail-meta" id="detailGenreDirector">Genre • Sutradara</p>
+          <p class="detail-synopsis" id="detailSynopsis"></p>
+        </div>
+      </div>
+
+      <div class="showtimes-section">
+        <div class="showtimes-header">
+          <h3>Pilih Jadwal &amp; Bioskop</h3>
+          <div class="date-tabs" id="dateTabs"></div>
+        </div>
+        <div id="cinemaBranches" class="cinema-branches"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Interactive Cinema Seat Map -->
+  <div class="modal-backdrop" id="seatModal" aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="seatMovieTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="seatModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="seat-modal-header">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="pill-gold" id="seatFormatBadge">IMAX</span>
+            <span class="sse-live-pill" id="sseStatusPill" title="Sinkronisasi Kursi Real-Time">
+              <span class="sse-dot"></span>
+              <span>Live Sync</span>
+            </span>
+          </div>
+          <h2 id="seatMovieTitle">Judul Film</h2>
+          <p class="muted-line" id="seatShowtimeMeta">Cinema • Studio • Jam</p>
+        </div>
+        <div class="seat-view-switch" role="group" aria-label="Mode Tampilan Kursi">
+          <button type="button" class="view-switch-btn active" data-seatview="3d">3D Auditorium</button>
+          <button type="button" class="view-switch-btn" data-seatview="2d">2D Peta Kursi</button>
+        </div>
+      </div>
+
+      <!-- 3D Auditorium Stage -->
+      <div id="seat3dStage" class="seat-3d-stage">
+        <div id="seat3dCanvasHost" class="seat-3d-canvas"></div>
+        <div id="seat3dTooltip" class="seat-3d-tooltip hidden"></div>
+        <div class="seat-3d-controls">
+          <button type="button" class="cam-pill active" data-cam="overview">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            Auditorium
+          </button>
+          <button type="button" class="cam-pill" data-cam="pov" id="camPovBtn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h10"/></svg>
+            Lihat dari Kursi
+          </button>
+          <button type="button" class="cam-pill" data-cam="top">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Tampak Atas
+          </button>
+        </div>
+        <div class="seat-3d-hint">Seret untuk putar &bull; Gulir untuk zoom &bull; Klik kursi untuk pilih</div>
+      </div>
+
+      <!-- 2D Seat Map Fallback -->
+      <div id="seat2dStage" class="hidden">
+        <div class="cinema-screen-wrap">
+          <svg class="cinema-screen-svg" viewBox="0 0 400 28" fill="none" aria-hidden="true">
+            <path d="M 20 22 Q 200 2 380 22" stroke="#D9A441" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span class="screen-label">LAYAR BIOSKOP</span>
+        </div>
+
+        <p class="seat-swipe-hint">Geser ke samping untuk melihat seluruh kursi</p>
+
+        <div class="seat-scroll-wrap">
+          <div id="seatGrid" class="seat-grid" role="group" aria-label="Peta Kursi Bioskop"></div>
+        </div>
+      </div>
+
+      <div class="seat-legend">
+        <div class="legend-item"><span class="seat-sample available"></span><span>Tersedia</span></div>
+        <div class="legend-item"><span class="seat-sample selected"></span><span>Dipilih</span></div>
+        <div class="legend-item"><span class="seat-sample occupied"></span><span>Terisi</span></div>
+      </div>
+
+      <div id="seatError" class="alert-error hidden"></div>
+
+      <!-- F&B Add-ons & Promo Code -->
+      <div class="extras-section">
+        <div class="extras-block">
+          <div class="extras-head">
+            <h3>Tambah Snack &amp; Minuman (Opsional)</h3>
+            <span class="mono" id="addonsTotalBadge">Rp 0</span>
+          </div>
+          <div id="addonsGrid" class="addons-grid"></div>
+        </div>
+
+        <div class="extras-block">
+          <div class="extras-head">
+            <h3>Kode Promo</h3>
+            <span class="promo-hint-chips">Coba: <code class="mono">CINEPASS20</code> / <code class="mono">WAR50</code></span>
+          </div>
+          <div class="promo-row">
+            <input type="text" id="promoCodeInput" placeholder="Masukkan kode promo..." style="text-transform: uppercase;" />
+            <button type="button" class="btn btn-secondary" id="applyPromoBtn">Terapkan</button>
+          </div>
+          <div id="promoFeedback" class="promo-feedback hidden"></div>
+        </div>
+      </div>
+
+      <div class="seat-checkout-bar">
+        <div class="seat-summary">
+          <span class="summary-label">Kursi Dipilih (<span id="selectedCount" class="count-pill">0</span>/8)</span>
+          <strong class="mono" id="selectedSeatsText">Belum ada kursi dipilih</strong>
+        </div>
+        <div class="seat-price-action">
+          <div class="price-stack">
+            <span class="summary-label">Estimasi Total</span>
+            <strong class="mono" id="seatSubtotal">Rp 0</strong>
+          </div>
+          <button class="btn btn-primary" id="proceedPaymentBtn" disabled>
+            Lanjut ke Pembayaran
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Midtrans Payment Gateway -->
+  <div class="modal-backdrop" id="paymentModal" aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="paymentModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="pg-header">
+        <div>
+          <span class="pg-label" id="pgGatewayLabel">MIDTRANS PAYMENT GATEWAY</span>
+          <h2 id="pgTitle">Selesaikan Pembayaran</h2>
+        </div>
+        <div class="pg-timer-box">
+          <span>Batas Waktu</span>
+          <strong class="mono" id="pgCountdown">10:00</strong>
+        </div>
+      </div>
+
+      <div id="midtransStatusBanner" class="midtrans-banner"></div>
+
+      <div class="pg-layout">
+        <div class="pg-methods" id="pgMethodsColumn">
+          <h3>Metode Pembayaran</h3>
+          <div class="method-list" id="methodList">
+            <button type="button" class="method-card active" data-method="QRIS">
+              <div class="method-title">
+                <strong>QRIS (Midtrans)</strong>
+                <span>Scan dengan semua e-wallet &amp; m-banking</span>
+              </div>
+              <span class="method-tag">Instan</span>
+            </button>
+            <button type="button" class="method-card" data-method="VA_BCA">
+              <div class="method-title">
+                <strong>BCA Virtual Account</strong>
+                <span>Verifikasi otomatis Midtrans VA</span>
+              </div>
+              <span class="method-tag">VA</span>
+            </button>
+            <button type="button" class="method-card" data-method="VA_MANDIRI">
+              <div class="method-title">
+                <strong>Mandiri Virtual Account</strong>
+                <span>Livin' by Mandiri &amp; ATM Bersama</span>
+              </div>
+              <span class="method-tag">VA</span>
+            </button>
+            <button type="button" class="method-card" data-method="GOPAY">
+              <div class="method-title">
+                <strong>GoPay</strong>
+                <span>Pembayaran instan via Gojek</span>
+              </div>
+              <span class="method-tag">E-Wallet</span>
+            </button>
+            <button type="button" class="method-card" data-method="OVO">
+              <div class="method-title">
+                <strong>OVO</strong>
+                <span>Notifikasi push ke akun OVO Anda</span>
+              </div>
+              <span class="method-tag">E-Wallet</span>
+            </button>
+          </div>
+
+          <div class="pg-instruction" id="pgInstruction"></div>
+        </div>
+
+        <div class="pg-summary">
+          <h3>Ringkasan Pesanan</h3>
+          <div class="pg-movie-card">
+            <strong id="pgMovieTitle">Judul Film</strong>
+            <span id="pgCinemaMeta">Cinema • Jadwal</span>
+            <div class="pg-seats-row" id="pgSeatsList"></div>
+          </div>
+
+          <div class="pg-breakdown">
+            <div><span>Kode Booking</span><strong class="mono" id="pgBookingCode">-</strong></div>
+            <div><span>Subtotal Kursi</span><span class="mono" id="pgSubtotal">Rp 0</span></div>
+            <div id="pgAddonsRow" class="hidden"><span>Snack &amp; Minuman</span><span class="mono" id="pgAddonsTotal">Rp 0</span></div>
+            <div id="pgDiscountRow" class="hidden" style="color: var(--emerald);"><span>Diskon Promo</span><span class="mono" id="pgDiscountAmount">-Rp 0</span></div>
+            <div><span>Biaya Layanan</span><span class="mono" id="pgAdminFee">Rp 0</span></div>
+            <div class="pg-total-row"><span>Total Bayar</span><strong class="mono" id="pgTotal">Rp 0</strong></div>
+          </div>
+
+          <div id="pgError" class="alert-error hidden"></div>
+
+          <button class="btn btn-primary btn-block hidden" id="midtransSnapBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            Bayar dengan Midtrans Snap
+          </button>
+
+          <button class="btn btn-primary btn-block" id="confirmPayBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Konfirmasi Pembayaran (Sandbox)
+          </button>
+
+          <button class="btn btn-ghost btn-block" id="cancelOrderBtn">Batalkan Pesanan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Auth (Login / Register) -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="authModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-authmode="login">Masuk</button>
+        <button type="button" class="auth-tab" data-authmode="register">Daftar Akun</button>
+      </div>
+
+      <h2 id="authTitle" class="auth-heading">Masuk ke CinePass</h2>
+      <p class="auth-sub" id="authSub">Login untuk memilih kursi dan menyimpan E-Ticket Anda.</p>
+
+      <form id="authForm" class="auth-form">
+        <div class="form-group hidden" id="authNameGroup">
+          <label for="authName">Nama Lengkap</label>
+          <input type="text" id="authName" placeholder="Arya Pratama" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" required placeholder="demo@cinepass.id" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Minimal 6 karakter" />
+        </div>
+
+        <div class="demo-hint" id="demoHint">
+          <div>
+            <span>User:</span> <code class="mono">demo@cinepass.id</code> / <code class="mono">demo1234</code>
+            <button type="button" class="btn-link" id="fillDemoBtn">Isi User</button>
+          </div>
+          <div>
+            <span>Admin:</span> <code class="mono">admin@cinepass.id</code> / <code class="mono">admin1234</code>
+            <button type="button" class="btn-link" id="fillAdminBtn">Isi Admin</button>
+          </div>
+        </div>
+
+        <div id="authError" class="alert-error hidden"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: E-Ticket Stub -->
+  <div class="modal-backdrop" id="ticketModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="ticketModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="ticket-stub">
+        <div class="stub-top">
+          <img id="stubPoster" src="" alt="" class="stub-thumb" />
+          <div>
+            <span class="stub-paid-badge" id="stubStatus">LUNAS</span>
+            <h3 id="stubMovieTitle">Judul Film</h3>
+            <p id="stubCinema">Cinema • Studio</p>
+          </div>
+        </div>
+
+        <div class="stub-divider"></div>
+
+        <div class="stub-grid">
+          <div><span>Tanggal</span><strong id="stubDate">-</strong></div>
+          <div><span>Jam Tayang</span><strong class="mono" id="stubTime">-</strong></div>
+          <div><span>Kursi</span><strong class="mono" id="stubSeats">-</strong></div>
+          <div><span>Metode</span><strong id="stubMethod">-</strong></div>
+        </div>
+
+        <div class="stub-code-panel">
+          <span>KODE BOOKING &amp; QR CHECK-IN</span>
+          <strong class="mono" id="stubCode">CP-XXXXXXXX</strong>
+          <div id="stubQrWrap" class="stub-qr-wrap" aria-label="QR Code Tiket"></div>
+          <small class="mono" id="stubPayRef">REF: PAY-XXXXXXXX</small>
+        </div>
+
+        <div class="stub-actions-row">
+          <button class="btn btn-secondary" id="copyStubBtn">Salin Kode</button>
+          <button class="btn btn-primary" id="printStubBtn">Cetak / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Tiket Saya & Lookup -->
+  <div class="modal-backdrop" id="myTicketsModal" aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="myTicketsTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="modal-close" data-close="myTicketsModal" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="my-tickets-header">
+        <h2 id="myTicketsTitle">Tiket Saya</h2>
+        <form id="lookupForm" class="lookup-inline">
+          <input type="text" id="lookupInput" placeholder="Cari kode booking (CP-...)" />
+          <button type="submit" class="btn btn-secondary">Cek</button>
+        </form>
+      </div>
+      <div id="lookupError" class="alert-error hidden"></div>
+      <div id="myTicketsList" class="my-tickets-list"></div>
+    </div>
+  </div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

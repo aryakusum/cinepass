@@ -1,0 +1,25 @@
+{
+  "name": "ticket-war-ec2-security",
+  "version": "1.0.0",
+  "description": "Production-ready Ticket War application for AWS EC2 Availability Security Testing (Rate Limiting & DDoS Mitigation)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/api.test.js",
+    "flood": "node tests/flood-test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "gsap": "^3.15.1",
+    "helmet": "^8.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
