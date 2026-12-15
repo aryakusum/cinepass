@@ -334,7 +334,17 @@
     <div class="modal modal-lg" role="dialog" aria-modal="true">
       <div class="sheet-handle" aria-hidden="true"></div>
       <button class="modal-close" data-close="cmsMovieModal" aria-label="Tutup">&times;</button>
-      <h2 id="cmsMovieModalTitle" style="margin-bottom: 16px;">Tambah Film Baru</h2>
+      <h2 id="cmsMovieModalTitle" style="margin-bottom: 12px;">Tambah Film Baru</h2>
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:16px;">
+        <label for="mvAutoQuery" style="display:block; font-size:0.78rem; color:var(--gold); font-weight:600; margin-bottom:6px;">
+          Isi Otomatis Poster &amp; Sinopsis (TMDB / iTunes Movie Search)
+        </label>
+        <div style="display:flex; gap:8px;">
+          <input type="search" id="mvAutoQuery" placeholder="Ketik judul film (misal: Interstellar, Dune, Oppenheimer)..." style="flex:1; min-height:38px; padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:0.85rem;" />
+          <button type="button" class="btn btn-secondary btn-sm" id="mvAutoSearchBtn">Cari Film</button>
+        </div>
+        <div id="mvAutoResults" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
+      </div>
       <form id="cmsMovieForm">
         <input type="hidden" id="mvEditId" />
         <div class="form-grid-2">
@@ -385,6 +395,10 @@
         <div class="form-group">
           <label for="mvBackdropUrl">URL Backdrop Hero</label>
           <input type="url" id="mvBackdropUrl" placeholder="https://images.unsplash.com/..." />
+        </div>
+        <div class="form-group">
+          <label for="mvTrailerUrl">URL Trailer YouTube</label>
+          <input type="url" id="mvTrailerUrl" placeholder="https://www.youtube.com/watch?v=..." />
         </div>
         <div class="form-group">
           <label for="mvSynopsis">Sinopsis</label>

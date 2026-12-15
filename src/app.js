@@ -19,7 +19,8 @@ function createApp(db) {
   app.set('trust proxy', 1);
   app.use(
     helmet({
-      contentSecurityPolicy: false
+      contentSecurityPolicy: false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
     })
   );
   app.use(cors());

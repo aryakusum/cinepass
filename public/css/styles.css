@@ -2120,3 +2120,176 @@ h1, h2, h3, .brand-wordmark {
 .seat-grid-4dx .seat-btn:hover:not(:disabled) {
   border-color: #f97316;
 }
+
+/* Movie Trailer Player */
+.trailer-wrap {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.trailer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.trailer-frame-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border-strong);
+}
+
+.trailer-frame-box iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Booking Stepper */
+.booking-stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding-right: 44px;
+}
+
+.step-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.step-pill.active {
+  background: rgba(225, 29, 72, 0.14);
+  border-color: var(--crimson);
+  color: #fda4af;
+}
+
+.step-pill.done {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--emerald);
+}
+
+.step-sep {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Best Seats Recommendation Bar */
+.best-seats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(217, 164, 65, 0.08);
+  border: 1px solid rgba(217, 164, 65, 0.28);
+  margin-bottom: 14px;
+}
+
+.best-seats-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f3d28a;
+}
+
+.best-seats-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.best-seats-controls select {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Coming Soon Poster Ribbon & Ticket Stub Notches */
+.coming-soon-ribbon {
+  position: absolute;
+  top: 44px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(217, 164, 65, 0.92);
+  color: #0b0b0d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.stub-divider {
+  position: relative;
+}
+
+.stub-divider::before,
+.stub-divider::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+
+.stub-divider::before { left: -35px; }
+.stub-divider::after { right: -35px; }
+
+/* Back to Top Floating Button */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 55;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.back-to-top:hover {
+  border-color: var(--crimson);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .back-to-top { bottom: 78px; right: 16px; }
+}

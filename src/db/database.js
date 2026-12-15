@@ -43,6 +43,7 @@ function createDatabase(
       director TEXT NOT NULL,
       poster_url TEXT NOT NULL,
       backdrop_url TEXT NOT NULL,
+      trailer_url TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL CHECK(status IN ('now_showing', 'coming_soon')) DEFAULT 'now_showing',
       is_featured INTEGER NOT NULL DEFAULT 0
     );

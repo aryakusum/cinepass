@@ -384,5 +384,14 @@ describe('CinePass Cinema Booking & Payment Gateway API', () => {
       .set('Authorization', `Bearer ${authToken}`)
       .send({ showtimeId: premiereSt.id, seats: ['E1'] });
     assert.equal(badSeat.status, 400);
+
+    // Movie lookup validation (short query -> 400)
+    const adminRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'admin@cinepass.id', password: 'admin1234' });
+    const badLookup = await request(app)
+      .get('/api/admin/movies/lookup?q=a')
+      .set('Authorization', `Bearer ${adminRes.body.token}`);
+    assert.equal(badLookup.status, 400);
   });
 });

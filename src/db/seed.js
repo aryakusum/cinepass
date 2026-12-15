@@ -95,8 +95,8 @@ function seedDatabase(db) {
     });
 
     const insertMovie = db.prepare(`
-      INSERT INTO movies (slug, title, genre, duration_min, age_rating, rating, synopsis, director, poster_url, backdrop_url, status, is_featured)
-      VALUES (@slug, @title, @genre, @duration_min, @age_rating, @rating, @synopsis, @director, @poster_url, @backdrop_url, @status, @is_featured)
+      INSERT INTO movies (slug, title, genre, duration_min, age_rating, rating, synopsis, director, poster_url, backdrop_url, trailer_url, status, is_featured)
+      VALUES (@slug, @title, @genre, @duration_min, @age_rating, @rating, @synopsis, @director, @poster_url, @backdrop_url, @trailer_url, @status, @is_featured)
     `);
 
     const insertShowtime = db.prepare(`
@@ -106,16 +106,17 @@ function seedDatabase(db) {
 
     const moviesData = [
       {
-        slug: 'eclipse-chronicles-imax',
-        title: 'Eclipse Chronicles: IMAX 70mm',
-        genre: 'Sci-Fi, Action',
-        duration_min: 158,
+        slug: 'dune-part-two-imax',
+        title: 'Dune: Part Two',
+        genre: 'Sci-Fi, Adventure',
+        duration_min: 166,
         age_rating: '13+',
         rating: 8.9,
         director: 'Denis Villeneuve',
-        synopsis: 'Saat anomali orbit mengancam koloni bulan terakhir umat manusia, seorang komandan navigasi harus menembus zona gerhana abadi dalam misi satu arah.',
+        synopsis: 'Paul Atreides bersatu dengan Chani dan bangsa Fremen untuk menuntut balas terhadap para konspirator yang menghancurkan keluarganya di gurun Arrakis.',
         poster_url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80',
         backdrop_url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=Way9Dexny3w',
         status: 'now_showing',
         is_featured: 1,
         showtimes: [
@@ -129,58 +130,59 @@ function seedDatabase(db) {
         ]
       },
       {
-        slug: 'midnight-in-jakarta',
-        title: 'Midnight in Jakarta',
-        genre: 'Thriller, Neo-Noir',
-        duration_min: 124,
-        age_rating: '17+',
-        rating: 8.4,
-        director: 'Joko Anwar',
-        synopsis: 'Di tengah hujan deras ibu kota, seorang kurir data menemukan rekaman terenkripsi yang menyeretnya ke dalam konspirasi elit korporasi dalam semalam.',
-        poster_url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80',
-        backdrop_url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=80',
+        slug: 'agak-laen',
+        title: 'Agak Laen',
+        genre: 'Comedy, Horror',
+        duration_min: 119,
+        age_rating: '13+',
+        rating: 8.6,
+        director: 'Muhadkly Acho',
+        synopsis: 'Empat sekawan penjaga rumah hantu pasar malam mendadak panik saat wahana mereka justru memakan korban jiwa, memaksa mereka menyembunyikan rahasia demi menyelamatkan bisnis.',
+        poster_url: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=0YLSPyGA4h0',
         status: 'now_showing',
         is_featured: 1,
         showtimes: [
           { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'Studio 3', format: '2D', show_date: d0, show_time: '13:30', price: 60000 },
           { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'Studio 3', format: '2D', show_date: d0, show_time: '18:45', price: 65000 },
-          { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'Studio 3', format: '2D', show_date: d0, show_time: '21:15', price: 65000 },
           { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'Velvet 1', format: 'Premiere', show_date: d1, show_time: '19:30', price: 160000 },
           { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: 'Regular 2', format: '2D', show_date: d0, show_time: '20:00', price: 50000 }
         ]
       },
       {
-        slug: 'sora-the-last-horizon',
-        title: 'Sora: The Last Horizon',
-        genre: 'Animation, Adventure',
-        duration_min: 118,
-        age_rating: 'SU',
-        rating: 9.1,
-        director: 'Makoto Shinkai',
-        synopsis: 'Dua sahabat dari pulau terpencil mengejar sinyal stasiun cuaca kuno yang muncul di cakrawala langit setiap seratus tahun sekali.',
-        poster_url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
-        backdrop_url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
+        slug: 'siksa-kubur',
+        title: 'Siksa Kubur',
+        genre: 'Horror, Thriller',
+        duration_min: 117,
+        age_rating: '17+',
+        rating: 8.3,
+        director: 'Joko Anwar',
+        synopsis: 'Setelah kehilangan kedua orang tuanya dalam tragedi bom bunuh diri, Sita bertekad membuktikan bahwa siksa kubur tidak nyata dengan masuk ke liang lahat orang paling berdosa.',
+        poster_url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1514306191717-452ec28c7814?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=F5n5j3y7B_I',
         status: 'now_showing',
         is_featured: 1,
         showtimes: [
-          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'Studio 4', format: '2D', show_date: d0, show_time: '12:45', price: 60000 },
-          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: '4DX 2', format: '4DX', show_date: d0, show_time: '16:00', price: 115000 },
-          { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'Studio 2', format: '2D', show_date: d1, show_time: '14:15', price: 60000 },
-          { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: 'Regular 1', format: '2D', show_date: d0, show_time: '15:00', price: 50000 },
+          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'Studio 4', format: '2D', show_date: d0, show_time: '15:15', price: 60000 },
+          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: '4DX 2', format: '4DX', show_date: d0, show_time: '19:45', price: 115000 },
+          { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'Studio 2', format: '2D', show_date: d1, show_time: '21:00', price: 65000 },
           { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: 'Regular 1', format: '2D', show_date: d0, show_time: '18:15', price: 55000 }
         ]
       },
       {
-        slug: 'velvet-heist',
-        title: 'Velvet Heist',
-        genre: 'Crime, Mystery',
-        duration_min: 132,
+        slug: '13-bom-di-jakarta',
+        title: '13 Bom di Jakarta',
+        genre: 'Action, Thriller',
+        duration_min: 144,
         age_rating: '17+',
-        rating: 8.2,
-        director: 'Rian Johnson',
-        synopsis: 'Pencurian berlian di malam lelang tertutup berubah menjadi permainan teka-teki psikologis ketika seluruh tamu terkunci di dalam gedung opera.',
-        poster_url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
-        backdrop_url: 'https://images.unsplash.com/photo-1514306191717-452ec28c7814?auto=format&fit=crop&w=1400&q=80',
+        rating: 8.1,
+        director: 'Angga Dwimas Sasongko',
+        synopsis: 'Badan Kontra Terorisme Indonesia berpacu dengan waktu ketika jaringan teroris mengancam meledakkan 13 bom di titik vital ibu kota setiap delapan jam sekali.',
+        poster_url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=bM_5yZ6X2rY',
         status: 'now_showing',
         is_featured: 0,
         showtimes: [
@@ -190,16 +192,17 @@ function seedDatabase(db) {
         ]
       },
       {
-        slug: 'echoes-of-nusantara',
-        title: 'Echoes of Nusantara',
-        genre: 'Drama, History',
-        duration_min: 141,
+        slug: 'jatuh-cinta-seperti-di-film-film',
+        title: 'Jatuh Cinta Seperti di Film-Film',
+        genre: 'Romance, Drama',
+        duration_min: 118,
         age_rating: '13+',
-        rating: 8.7,
-        director: 'Kamila Andini',
-        synopsis: 'Kisah epik pelayar rempah abad ke-16 yang mempertahankan jalur maritim leluhur di tengah pergolakan armada dagang asing.',
-        poster_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80',
-        backdrop_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+        rating: 8.8,
+        director: 'Yandy Laurens',
+        synopsis: 'Seorang penulis skenario diam-diam menuangkan kisah cintanya bersama sahabat lama yang baru saja berduka ke dalam naskah film layar lebar.',
+        poster_url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=6v8t1K7vN2w',
         status: 'now_showing',
         is_featured: 0,
         showtimes: [
@@ -209,21 +212,60 @@ function seedDatabase(db) {
         ]
       },
       {
-        slug: 'apex-drift',
-        title: 'Apex Drift',
-        genre: 'Action, Sport',
-        duration_min: 129,
+        slug: 'avengers-doomsday',
+        title: 'Avengers: Doomsday',
+        genre: 'Action, Sci-Fi',
+        duration_min: 155,
         age_rating: '13+',
-        rating: 8.5,
-        director: 'Joseph Kosinski',
-        synopsis: 'Pembalap jalanan yang sempat pensiun kembali ke sirkuit malam Tokyo dan Monaco demi menyelamatkan tim balap independen keluarganya.',
+        rating: 9.0,
+        director: 'Anthony & Joe Russo',
+        synopsis: 'Para pahlawan multiverse bersatu kembali menghadapi ancaman Doctor Doom yang berambisi menyatukan garis waktu yang runtuh.',
         poster_url: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=600&q=80',
         backdrop_url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=Way9Dexny3w',
         status: 'coming_soon',
         is_featured: 1,
         showtimes: [
-          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'IMAX 1', format: 'IMAX', show_date: d2, show_time: '19:30', price: 120000 },
-          { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: '4DX Studio', format: '4DX', show_date: d2, show_time: '20:15', price: 110000 }
+          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'IMAX 1', format: 'IMAX', show_date: d2, show_time: '19:30', price: 125000 },
+          { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: '4DX Studio', format: '4DX', show_date: d2, show_time: '20:15', price: 115000 }
+        ]
+      },
+      {
+        slug: 'dune-part-three',
+        title: 'Dune: Part Three',
+        genre: 'Sci-Fi, Drama',
+        duration_min: 160,
+        age_rating: '13+',
+        rating: 8.9,
+        director: 'Denis Villeneuve',
+        synopsis: 'Babak penutup trilogi Arrakis yang mengisahkan konsekuensi kekuasaan Paul Muad\'Dib sebagai kaisar galaksi.',
+        poster_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=Way9Dexny3w',
+        status: 'coming_soon',
+        is_featured: 0,
+        showtimes: [
+          { cinema_name: 'XXI Senayan City', city: 'Jakarta', studio_name: 'The Premiere 1', format: 'Premiere', show_date: d2, show_time: '18:30', price: 175000 },
+          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'IMAX 1', format: 'IMAX', show_date: d2, show_time: '21:15', price: 125000 }
+        ]
+      },
+      {
+        slug: 'pengabdi-setan-3',
+        title: 'Pengabdi Setan 3',
+        genre: 'Horror, Mystery',
+        duration_min: 125,
+        age_rating: '17+',
+        rating: 8.7,
+        director: 'Joko Anwar',
+        synopsis: 'Kelanjutan misteri sekte pemujaan di rumah susun tua yang menguak asal-usul Ibu dan kutukan keluarga Rini.',
+        poster_url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
+        backdrop_url: 'https://images.unsplash.com/photo-1514306191717-452ec28c7814?auto=format&fit=crop&w=1400&q=80',
+        trailer_url: 'https://www.youtube.com/watch?v=F5n5j3y7B_I',
+        status: 'coming_soon',
+        is_featured: 0,
+        showtimes: [
+          { cinema_name: 'CGV Grand Indonesia', city: 'Jakarta', studio_name: 'IMAX 1', format: 'IMAX', show_date: d2, show_time: '20:00', price: 115000 },
+          { cinema_name: 'CGV Paris Van Java', city: 'Bandung', studio_name: 'Regular 1', format: '2D', show_date: d2, show_time: '19:15', price: 55000 }
         ]
       }
     ];

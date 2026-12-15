@@ -72,6 +72,16 @@ function closeModal(id) {
     clearInterval(state.countdownTimer);
     state.countdownTimer = null;
   }
+  if (id === 'movieModal') {
+    const iframe = document.getElementById('detailTrailerIframe');
+    if (iframe) iframe.src = '';
+    const wrap = document.getElementById('detailTrailerWrap');
+    if (wrap) wrap.classList.add('hidden');
+  }
+  if (id === 'heroTrailerModal') {
+    const iframe = document.getElementById('heroTrailerIframe');
+    if (iframe) iframe.src = '';
+  }
   if (id === 'seatModal') {
     if (state.seat3d) state.seat3d.stop();
     if (state.seatStream) {
@@ -283,8 +293,9 @@ async function fetchMovies() {
   const data = await res.json();
   state.movies = data.movies || [];
 
-  if (state.featuredMovies.length === 0 && state.movies.length > 0) {
-    state.featuredMovies = state.movies.slice(0, 4);
+  const featuredList = state.movies.filter((m) => Number(m.is_featured) === 1);
+  state.featuredMovies = featuredList.length > 0 ? featuredList : state.movies.slice(0, 4);
+  if (state.featuredMovies.length > 0 && !state.heroTimer) {
     startHeroRotation();
   }
   renderHero();
@@ -304,6 +315,19 @@ function renderHero() {
   document.getElementById('heroTitle').textContent = featured.title;
   document.getElementById('heroSynopsis').textContent = featured.synopsis;
   document.getElementById('heroBookBtn').onclick = () => openMovieDetail(featured.id);
+
+  const heroTrailerBtn = document.getElementById('heroTrailerBtn');
+  const heroEmbed = toYoutubeEmbedUrl(featured.trailer_url);
+  if (heroEmbed) {
+    heroTrailerBtn.classList.remove('hidden');
+    heroTrailerBtn.onclick = () => {
+      document.getElementById('heroTrailerModalTitle').textContent = `Trailer — ${featured.title}`;
+      document.getElementById('heroTrailerIframe').src = heroEmbed;
+      openModal('heroTrailerModal');
+    };
+  } else {
+    heroTrailerBtn.classList.add('hidden');
+  }
 
   const dotsWrap = document.getElementById('heroDots');
   dotsWrap.innerHTML = list
@@ -359,10 +383,13 @@ function renderMovies() {
     .map((m) => {
       const formatHtml = (m.formats || []).slice(0, 3).map((f) => `<span class="format-chip">${f}</span>`).join('');
       const priceLabel = m.min_price > 0 ? `Mulai ${formatRupiah(m.min_price)}` : 'Segera Tayang';
+      const comingSoonRibbon =
+        m.status === 'coming_soon' ? '<span class="coming-soon-ribbon">SEGERA HADIR</span>' : '';
       return `
         <article class="movie-card" onclick="openMovieDetail(${m.id})">
           <div class="poster-frame">
             <img src="${m.poster_url}" alt="${m.title}" loading="lazy" />
+            ${comingSoonRibbon}
             <div class="poster-top-tags">
               <span class="poster-age">${m.age_rating}</span>
               <span class="poster-rating">
@@ -386,6 +413,18 @@ function renderMovies() {
   CineMotion.animateCards('.movie-card');
 }
 
+function toYoutubeEmbedUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  const watchMatch = /[?&]v=([a-zA-Z0-9_-]{11})/.exec(trimmed);
+  const shortMatch = /youtu\.be\/([a-zA-Z0-9_-]{11})/.exec(trimmed);
+  const embedMatch = /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/.exec(trimmed);
+  const vid = (watchMatch && watchMatch[1]) || (shortMatch && shortMatch[1]) || (embedMatch && embedMatch[1]);
+  return vid
+    ? `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`
+    : '';
+}
+
 // ---------------- MOVIE DETAIL & SHOWTIMES ----------------
 window.openMovieDetail = async function (movieId) {
   const params = new URLSearchParams();
@@ -406,6 +445,30 @@ window.openMovieDetail = async function (movieId) {
   document.getElementById('detailTitle').textContent = movie.title;
   document.getElementById('detailGenreDirector').textContent = `${movie.genre} • Sutradara: ${movie.director}`;
   document.getElementById('detailSynopsis').textContent = movie.synopsis;
+
+  const trailerWrap = document.getElementById('detailTrailerWrap');
+  const trailerIframe = document.getElementById('detailTrailerIframe');
+  const watchBtn = document.getElementById('watchTrailerBtn');
+  trailerWrap.classList.add('hidden');
+  trailerIframe.src = '';
+
+  const embedUrl = toYoutubeEmbedUrl(movie.trailer_url);
+  const ytLink = document.getElementById('openYoutubeLink');
+  if (ytLink) ytLink.href = movie.trailer_url || '#';
+  if (embedUrl) {
+    watchBtn.classList.remove('hidden');
+    watchBtn.onclick = () => {
+      trailerIframe.src = embedUrl;
+      trailerWrap.classList.remove('hidden');
+    };
+  } else {
+    watchBtn.classList.add('hidden');
+  }
+
+  document.getElementById('closeTrailerBtn').onclick = () => {
+    trailerIframe.src = '';
+    trailerWrap.classList.add('hidden');
+  };
 
   const dates = [...new Set(movie.showtimes.map((s) => s.show_date))];
   state.selectedDate = dates[0] || null;
@@ -701,6 +764,55 @@ window.toggleSeat = function (code) {
   }
   updateSeatSummary();
 };
+
+function pickBestSeats(qty) {
+  if (!state.currentShowtime) return [];
+  const rowsCount = state.currentShowtime.rows_count || 6;
+  const colsCount = state.currentShowtime.cols_count || 10;
+  const centerRow = (rowsCount - 1) / 2;
+  const centerCol = (colsCount + 1) / 2;
+
+  const candidates = [];
+  for (let r = 0; r < rowsCount; r++) {
+    const rowLabel = String.fromCharCode(65 + r);
+    for (let startCol = 1; startCol <= colsCount - qty + 1; startCol++) {
+      const group = [];
+      let valid = true;
+      for (let k = 0; k < qty; k++) {
+        const code = `${rowLabel}${startCol + k}`;
+        if (state.occupiedSeats.includes(code)) {
+          valid = false;
+          break;
+        }
+        group.push(code);
+      }
+      if (valid) {
+        const midCol = startCol + (qty - 1) / 2;
+        const score = Math.abs(r - centerRow) * 2.2 + Math.abs(midCol - centerCol);
+        candidates.push({ group, score });
+      }
+    }
+  }
+  candidates.sort((a, b) => a.score - b.score);
+  return candidates.length > 0 ? candidates[0].group : [];
+}
+
+document.getElementById('pickBestSeatsBtn').addEventListener('click', () => {
+  const qty = Number(document.getElementById('bestSeatsQty').value) || 2;
+  const best = pickBestSeats(qty);
+  if (best.length === 0) {
+    showToast(`Tidak ada ${qty} kursi bersebelahan yang kosong.`, 'error');
+    return;
+  }
+  state.selectedSeats = best;
+  renderSeatGrid();
+  if (state.seat3d) {
+    state.seat3d.updateSeats(state.occupiedSeats, state.selectedSeats);
+    state.seat3d.setCameraMode('overview');
+  }
+  updateSeatSummary();
+  showToast(`Kursi terbaik dipilih: ${best.join(', ')}`, 'success');
+});
 
 function renderAddons() {
   const grid = document.getElementById('addonsGrid');
@@ -1256,6 +1368,32 @@ async function fetchConcessions() {
     state.concessions = data.concessions || [];
   } catch (_) {}
 }
+
+// Back to Top & '/' Search Shortcut
+const backTopBtn = document.getElementById('backToTopBtn');
+window.addEventListener('scroll', () => {
+  if (backTopBtn) backTopBtn.classList.toggle('hidden', window.scrollY < 320);
+});
+if (backTopBtn) {
+  backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key === '/' &&
+    document.activeElement.tagName !== 'INPUT' &&
+    document.activeElement.tagName !== 'TEXTAREA'
+  ) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+});
+
+// Refresh catalog & hero banner automatically when returning from Admin tab
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !document.querySelector('.modal-backdrop.open')) {
+    fetchMovies();
+  }
+});
 
 // Init
 CineMotion.initScrollReveals();

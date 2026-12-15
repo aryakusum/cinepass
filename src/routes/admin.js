@@ -79,6 +79,85 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
     res.json({ bookings: rows });
   });
 
+  // ---------------- MOVIES AUTOFILL SEARCH (TMDB / ITUNES) ----------------
+  router.get('/movies/lookup', async (req, res) => {
+    const q = String(req.query.q || '').trim();
+    if (q.length < 2) {
+      return res.status(400).json({ error: 'Masukkan minimal 2 karakter judul film.' });
+    }
+
+    const tmdbKey = (process.env.TMDB_API_KEY || '').trim();
+    try {
+      if (tmdbKey) {
+        const url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdbKey)}&query=${encodeURIComponent(q)}&language=id-ID`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        const top = (data.results || []).slice(0, 5);
+
+        const results = await Promise.all(
+          top.map(async (m) => {
+            let director = '';
+            let genre = 'Feature Film';
+            let durationMin = 120;
+            try {
+              const detRes = await fetch(
+                `https://api.themoviedb.org/3/movie/${m.id}?api_key=${encodeURIComponent(tmdbKey)}&append_to_response=credits&language=id-ID`
+              );
+              if (detRes.ok) {
+                const det = await detRes.json();
+                const dirObj = (det.credits?.crew || []).find((c) => c.job === 'Director');
+                if (dirObj) director = dirObj.name;
+                if (Array.isArray(det.genres) && det.genres.length > 0) {
+                  genre = det.genres.map((g) => g.name).slice(0, 2).join(', ');
+                }
+                if (det.runtime > 0) durationMin = det.runtime;
+              }
+            } catch (_) {}
+
+            return {
+              source: 'TMDB',
+              title: m.title || m.original_title,
+              year: (m.release_date || '').slice(0, 4),
+              genre,
+              director,
+              durationMin,
+              rating: m.vote_average ? Number(m.vote_average.toFixed(1)) : 8.0,
+              synopsis: m.overview || '',
+              posterUrl: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+              backdropUrl: m.backdrop_path ? `https://image.tmdb.org/t/p/w1280${m.backdrop_path}` : ''
+            };
+          })
+        );
+        return res.json({ results });
+      }
+
+      // Fallback gratis tanpa API key: IMDb Suggestion API
+      const slug = q.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      const imdbUrl = `https://v3.sg.media-imdb.com/suggestion/${encodeURIComponent(slug[0] || 'x')}/${encodeURIComponent(q)}.json`;
+      const resp = await fetch(imdbUrl);
+      const data = await resp.json();
+      const results = (data.d || [])
+        .filter((m) => m.i && m.i.imageUrl && (!m.qid || m.qid === 'movie' || m.qid === 'tvMovie'))
+        .slice(0, 6)
+        .map((m) => ({
+          source: 'IMDb',
+          title: m.l || q,
+          year: m.y ? String(m.y) : '',
+          cast: m.s || '',
+          genre: 'Feature Film',
+          director: '',
+          durationMin: 120,
+          rating: 8.5,
+          synopsis: `${m.l}${m.y ? ` (${m.y})` : ''}${m.s ? ` — Pemeran: ${m.s}.` : ''}`,
+          posterUrl: m.i.imageUrl,
+          backdropUrl: m.i.imageUrl
+        }));
+      return res.json({ results });
+    } catch (err) {
+      return res.status(502).json({ error: 'Gagal mencari data film eksternal.' });
+    }
+  });
+
   // ---------------- MOVIES CRUD ----------------
   router.get('/movies', (req, res) => {
     const rows = db
@@ -103,6 +182,7 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
       synopsis,
       posterUrl,
       backdropUrl,
+      trailerUrl,
       status,
       isFeatured,
       price
@@ -142,8 +222,8 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
     try {
       const mvInfo = db
         .prepare(`
-          INSERT INTO movies (slug, title, genre, duration_min, age_rating, rating, synopsis, director, poster_url, backdrop_url, status, is_featured)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO movies (slug, title, genre, duration_min, age_rating, rating, synopsis, director, poster_url, backdrop_url, trailer_url, status, is_featured)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .run(
           slug,
@@ -158,6 +238,7 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
           director && String(director).trim() ? String(director).trim() : 'Sutradara Tamu',
           defaultPoster,
           defaultBackdrop,
+          trailerUrl && String(trailerUrl).trim() ? String(trailerUrl).trim() : '',
           mvStatus,
           featured
         );
@@ -210,6 +291,7 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
       synopsis,
       posterUrl,
       backdropUrl,
+      trailerUrl,
       status,
       isFeatured
     } = req.body || {};
@@ -225,7 +307,7 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
     db.prepare(`
       UPDATE movies
       SET title = ?, genre = ?, duration_min = ?, age_rating = ?, rating = ?,
-          director = ?, synopsis = ?, poster_url = ?, backdrop_url = ?, status = ?, is_featured = ?
+          director = ?, synopsis = ?, poster_url = ?, backdrop_url = ?, trailer_url = ?, status = ?, is_featured = ?
       WHERE id = ?
     `).run(
       cleanTitle,
@@ -237,6 +319,7 @@ function createAdminRouter(db, authMiddleware, securityMetrics) {
       synopsis && String(synopsis).trim() ? String(synopsis).trim() : existing.synopsis,
       posterUrl && String(posterUrl).trim() ? String(posterUrl).trim() : existing.poster_url,
       backdropUrl && String(backdropUrl).trim() ? String(backdropUrl).trim() : existing.backdrop_url,
+      trailerUrl !== undefined ? String(trailerUrl).trim() : existing.trailer_url,
       mvStatus,
       featured,
       id

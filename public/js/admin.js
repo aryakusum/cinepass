@@ -352,9 +352,65 @@ document.getElementById('openNewMovieBtn').addEventListener('click', () => {
   document.getElementById('cmsMovieModalTitle').textContent = 'Tambah Film Baru';
   document.getElementById('cmsMovieForm').reset();
   document.getElementById('mvEditId').value = '';
+  document.getElementById('mvAutoQuery').value = '';
+  document.getElementById('mvAutoResults').innerHTML = '';
   document.getElementById('mvInitialPriceGroup').classList.remove('hidden');
   openModal('cmsMovieModal');
 });
+
+let lookupResultsCache = [];
+document.getElementById('mvAutoSearchBtn').addEventListener('click', async () => {
+  const q = document.getElementById('mvAutoQuery').value.trim();
+  const box = document.getElementById('mvAutoResults');
+  if (q.length < 2) {
+    showToast('Masukkan minimal 2 karakter judul film.', 'error');
+    return;
+  }
+  box.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">Mencari data film...</span>';
+  const res = await fetch(`/api/admin/movies/lookup?q=${encodeURIComponent(q)}`, {
+    headers: authHeaders()
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    box.innerHTML = `<span style="font-size:0.78rem;color:#fda4af;">${data.error || 'Gagal mencari.'}</span>`;
+    return;
+  }
+  lookupResultsCache = data.results || [];
+  if (lookupResultsCache.length === 0) {
+    box.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">Film tidak ditemukan.</span>';
+    return;
+  }
+  box.innerHTML = lookupResultsCache
+    .map(
+      (item, idx) => `
+      <button type="button" onclick="applyLookupMovie(${idx})" style="display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; text-align:left;">
+        <img src="${item.posterUrl}" alt="" style="width:32px; height:46px; object-fit:cover; border-radius:4px;"/>
+        <div style="flex:1;">
+          <strong style="font-size:0.82rem; display:block;">${item.title} ${item.year ? `(${item.year})` : ''}</strong>
+          <small style="font-size:0.72rem; color:var(--text-muted);">${item.cast ? `Pemeran: ${item.cast}` : item.genre} • ${item.source}</small>
+        </div>
+        <span class="pill-gold">Pakai</span>
+      </button>
+    `
+    )
+    .join('');
+});
+
+window.applyLookupMovie = function (idx) {
+  const item = lookupResultsCache[idx];
+  if (!item) return;
+  document.getElementById('mvTitle').value = item.title || '';
+  document.getElementById('mvGenre').value = item.genre || '';
+  document.getElementById('mvDirector').value = item.director || '';
+  document.getElementById('mvDirector').placeholder = item.director ? '' : 'Isi nama sutradara (misal: Denis Villeneuve)';
+  document.getElementById('mvDuration').value = item.durationMin || 120;
+  document.getElementById('mvRating').value = item.rating || 8.4;
+  document.getElementById('mvPosterUrl').value = item.posterUrl || '';
+  document.getElementById('mvBackdropUrl').value = item.backdropUrl || '';
+  document.getElementById('mvSynopsis').value = item.synopsis || '';
+  document.getElementById('mvAutoResults').innerHTML = '';
+  showToast(`Data "${item.title}" diisikan otomatis!`, 'success');
+};
 
 window.editMovie = function (id) {
   const m = adminState.movies.find((x) => x.id === id);
@@ -370,6 +426,7 @@ window.editMovie = function (id) {
   document.getElementById('mvStatus').value = m.status;
   document.getElementById('mvPosterUrl').value = m.poster_url;
   document.getElementById('mvBackdropUrl').value = m.backdrop_url;
+  document.getElementById('mvTrailerUrl').value = m.trailer_url || '';
   document.getElementById('mvSynopsis').value = m.synopsis;
   document.getElementById('mvIsFeatured').checked = Boolean(m.is_featured);
   document.getElementById('mvInitialPriceGroup').classList.add('hidden');
@@ -389,6 +446,7 @@ document.getElementById('cmsMovieForm').addEventListener('submit', async (e) => 
     status: document.getElementById('mvStatus').value,
     posterUrl: document.getElementById('mvPosterUrl').value,
     backdropUrl: document.getElementById('mvBackdropUrl').value,
+    trailerUrl: document.getElementById('mvTrailerUrl').value,
     synopsis: document.getElementById('mvSynopsis').value,
     isFeatured: document.getElementById('mvIsFeatured').checked
   };
